@@ -124,6 +124,7 @@ PART_ZERO_VALUES = {
     'PATCH': "0",
     'TAG'  : "final",
     'PYTAG': "",
+    'PYRELEASE': "",
     'NUM'  : "0",
     'INC0' : "0",
 }
