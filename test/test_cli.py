@@ -1337,7 +1337,8 @@ def test_grep(runner):
     assert result4.exit_code == 0
     assert re.search(search_re, result4.output, flags=re.MULTILINE)
 
-    assert result3.output == result4.output
+    # The matches are the same, but the placeholder regex also accepts dotted dev/post tags.
+    assert result3.output.split("\n\n", 1)[0] == result4.output.split("\n\n", 1)[0]
 
 
 SETUP_CFG_MULTIMATCH_FILE_PATTERNS_FIXTURE_V1 = r"""

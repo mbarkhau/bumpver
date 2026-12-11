@@ -84,6 +84,7 @@ PART_PATTERNS = collections.OrderedDict(
         ('BLD'    , r"[1-9][0-9]*"),
         ('TAG'    , r"preview|final|dev|alpha|beta|post|rc"),
         ('PYTAG'  , r"dev|post|rc|a|b"),
+        ('PYRELEASE', r"dev|post|rc|a|b"),
         ('GITHASH', r"\.[0-9]+\+.*"),
         ('HEXHASH', r"[0-9a-f]+"),
         ('NUM'    , r"[0-9]+"),
@@ -114,6 +115,7 @@ PATTERN_PART_FIELDS = {
     'BLD'    : 'bid',
     'TAG'    : 'tag',
     'PYTAG'  : 'pytag',
+    'PYRELEASE': 'pytag',
     'GITHASH': 'githash',
     'HEXHASH': 'hexhash',
     'NUM'    : 'num',
@@ -145,6 +147,10 @@ FieldValue = typ.Union[str, int]
 
 def _fmt_num(val: FieldValue) -> str:
     return str(val)
+
+
+def _fmt_pyrelease(val: FieldValue) -> str:
+    return f".{val}" if val in ("dev", "post") else str(val)
 
 
 def _fmt_bld(val: FieldValue) -> str:
@@ -215,6 +221,7 @@ PART_FORMATS: typ.Dict[str, FormatterFunc] = {
     'BLD'    : _fmt_bld,
     'TAG'    : _fmt_num,
     'PYTAG'  : _fmt_num,
+    'PYRELEASE': _fmt_pyrelease,
     'GITHASH': _fmt_num,
     'HEXHASH': _fmt_num,
     'NUM'    : _fmt_num,
@@ -231,8 +238,8 @@ PART_FORMATS: typ.Dict[str, FormatterFunc] = {
 
 def _convert_to_pep440(version_pattern: str) -> str:
     # NOTE (mb 2020-09-20): This does not support some
-    #   corner cases as specified in PEP440, in particular
-    #   related to post and dev releases.
+    #   corner cases as specified in PEP440, such as a
+    #   version with both a post and a dev release segment.
 
     pep440_pattern = version_pattern
 
@@ -273,7 +280,10 @@ def _convert_to_pep440(version_pattern: str) -> str:
         pep440_pattern = pep440_pattern.replace("[]"   , "")
         pep440_pattern += "[PYTAGNUM]"
 
-    return pep440_pattern
+    # Only the derived placeholder uses canonical release separators.
+    # An explicit PYTAG in a user pattern keeps its existing behavior.
+    # A configured dot is already part of the template; don't add another.
+    return re.sub(r"(?<!\.)(?<!\.\[)PYTAG(?=NUM)", "PYRELEASE", pep440_pattern)
 
 
 def normalize_pattern(version_pattern: str, raw_pattern: str) -> str:
@@ -306,6 +316,10 @@ def _iter_part_patterns(pattern: str) -> typ.Iterator[typ.Tuple[SortKey, Postiti
                 named_part_pattern = f"(?P<{field}_{len(used_fields)}>{part_pattern})"
             else:
                 named_part_pattern = f"(?P<{field}>{part_pattern})"
+            if part_name == "PYRELEASE":
+                # Also read the legacy undotted dev/post tags previously
+                # written by this placeholder. The capture excludes the dot.
+                named_part_pattern = r"(?:\.(?=dev|post))?" + named_part_pattern
             used_fields.add(field)
 
             end_idx         = start_idx + len(part_name)

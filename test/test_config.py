@@ -144,7 +144,7 @@ def test_parse_toml_1():
     assert "pycalver.toml" in files
 
     raw_patterns_by_path = _parse_raw_patterns_by_filepath(cfg)
-    assert raw_patterns_by_path["README.md"    ] == ["vYYYY.BUILD[-TAG]", "YYYY.BLD[PYTAGNUM]"]
+    assert raw_patterns_by_path["README.md"    ] == ["vYYYY.BUILD[-TAG]", "YYYY.BLD[PYRELEASENUM]"]
     assert raw_patterns_by_path["pycalver.toml"] == ['current_version = "vYYYY.BUILD[-TAG]"']
 
 
@@ -183,7 +183,7 @@ def test_parse_toml_3():
     assert "bumpver.toml" in files
 
     raw_patterns_by_path = _parse_raw_patterns_by_filepath(cfg)
-    assert raw_patterns_by_path["README.md"   ] == ["vYYYY0M.BUILD[-TAG]", "YYYY0M.BLD[PYTAGNUM]"]
+    assert raw_patterns_by_path["README.md"   ] == ["vYYYY0M.BUILD[-TAG]", "YYYY0M.BLD[PYRELEASENUM]"]
     assert raw_patterns_by_path["bumpver.toml"] == ['current_version = "vYYYY0M.BUILD[-TAG]"']
 
 
@@ -202,7 +202,7 @@ def test_parse_v1_cfg():
     assert "setup.cfg" in files
 
     raw_patterns_by_path = _parse_raw_patterns_by_filepath(cfg)
-    assert raw_patterns_by_path["setup.py" ] == ["vYYYY0M.BUILD[-TAG]", "YYYY0M.BLD[PYTAGNUM]"]
+    assert raw_patterns_by_path["setup.py" ] == ["vYYYY0M.BUILD[-TAG]", "YYYY0M.BLD[PYRELEASENUM]"]
     assert raw_patterns_by_path["setup.cfg"] == ['current_version = "vYYYY0M.BUILD[-TAG]"']
 
 
@@ -223,7 +223,7 @@ def test_parse_v2_cfg():
     assert "setup.cfg" in files
 
     raw_patterns_by_path = _parse_raw_patterns_by_filepath(cfg)
-    assert raw_patterns_by_path["setup.py"] == ["vYYYY0M.BUILD[-TAG]", "YYYY0M.BLD[PYTAGNUM]"]
+    assert raw_patterns_by_path["setup.py"] == ["vYYYY0M.BUILD[-TAG]", "YYYY0M.BLD[PYRELEASENUM]"]
     assert raw_patterns_by_path["setup.cfg"] == ['current_version = "vYYYY0M.BUILD[-TAG]"']
     assert raw_patterns_by_path["src/project/*.py"] == ["Copyright (c) 2018-YYYY"]
 
@@ -367,7 +367,7 @@ def test_parse_toml_file(tmpdir):
 
     raw_patterns_by_filepath = _parse_raw_patterns_by_filepath(cfg)
     assert raw_patterns_by_filepath == {
-        "README.md"    : ["vYYYY.BUILD[-TAG]", "YYYY.BLD[PYTAGNUM]"],
+        "README.md"    : ["vYYYY.BUILD[-TAG]", "YYYY.BLD[PYRELEASENUM]"],
         "pycalver.toml": ['current_version = "vYYYY.BUILD[-TAG]"'],
     }
 
@@ -418,7 +418,7 @@ def test_parse_cfg_file(tmpdir):
 
     raw_patterns_by_filepath = _parse_raw_patterns_by_filepath(cfg)
     assert raw_patterns_by_filepath == {
-        "setup.py" : ["vYYYY0M.BUILD[-TAG]", "YYYY0M.BLD[PYTAGNUM]"],
+        "setup.py" : ["vYYYY0M.BUILD[-TAG]", "YYYY0M.BLD[PYRELEASENUM]"],
         "setup.cfg": ['current_version = "vYYYY0M.BUILD[-TAG]"'],
     }
 

@@ -6,6 +6,8 @@ from __future__ import unicode_literals
 
 import re
 import copy
+
+import pytest
 from test import util
 
 from bumpver import config
@@ -69,6 +71,47 @@ def test_v2_rewrite_lines():
     old_lines = ['__version__ = "201809.2a0"']
     lines     = v2rewrite.rewrite_lines(patterns, new_vinfo, old_lines)
     assert lines == ['__version__ = "201811.123b0"']
+
+
+@pytest.mark.parametrize(
+    "old_suffix, new_suffix, expected_suffix",
+    [
+        ("", "-dev1", ".dev1"),
+        (".dev1", "-dev2", ".dev2"),
+        ("dev1", "-dev2", ".dev2"),
+        (".post1", "-post2", ".post2"),
+        ("post1", "-post2", ".post2"),
+        ("a1", "-alpha2", "a2"),
+        ("b1", "-beta2", "b2"),
+        ("rc1", "-rc2", "rc2"),
+        (".dev1", "", ""),
+    ],
+)
+def test_v2_rewrite_pep440_release_separator(old_suffix, new_suffix, expected_suffix):
+    version_pattern = "MAJOR.MINOR.PATCH[-TAGNUM]"
+    pattern = v2patterns.compile_pattern(version_pattern, 'version = "{pep440_version}"')
+    new_vinfo = v2version.parse_version_info("1.2.4" + new_suffix, version_pattern)
+    old_lines = ['version = "1.2.3{}"'.format(old_suffix)]
+    assert v2rewrite.rewrite_lines([pattern], new_vinfo, old_lines) == [
+        'version = "1.2.4{}"'.format(expected_suffix)
+    ]
+
+
+def test_v2_rewrite_explicit_pytag_preserves_separator():
+    shape = "MAJOR.MINOR.PATCH[PYTAGNUM]"
+    pattern = v2patterns.compile_pattern(shape, 'version = "{version}"')
+    new_vinfo = v2version.parse_version_info("1.2.4dev2", shape)
+    assert v2rewrite.rewrite_lines([pattern], new_vinfo, ['version = "1.2.3dev1"']) == [
+        'version = "1.2.4dev2"'
+    ]
+
+
+def test_v2_rewrite_pep440_preserves_explicit_dot():
+    shape = "MAJOR.MINOR.PATCH[.TAGNUM]"
+    pattern = v2patterns.compile_pattern(shape, 'version = "{pep440_version}"')
+    new_vinfo = v2version.parse_version_info("1.2.4.dev2", shape)
+    old_lines = ['version = "1.2.3.dev1"']
+    assert v2rewrite.rewrite_lines([pattern], new_vinfo, old_lines) == ['version = "1.2.4.dev2"']
 
 
 def test_v1_rewrite_final():
